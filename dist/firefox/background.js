@@ -2,6 +2,7 @@ const api = globalThis.browser ?? globalThis.chrome;
 
 const DEFAULT_SETTINGS = {
   glassEffect: true,
+  vazirFont: false,
   shortcut: {
     key: "KeyR",
     display: "Alt + R",
@@ -13,10 +14,13 @@ const DEFAULT_SETTINGS = {
 };
 
 api.runtime.onInstalled.addListener(async () => {
-  const existing = await api.storage.sync.get(["glassEffect", "shortcut", "animation"]);
+  const existing = await api.storage.sync.get(["glassEffect", "vazirFont", "shortcut", "animation"]);
   const toSet = {};
   if (typeof existing.glassEffect !== "boolean") {
     toSet.glassEffect = DEFAULT_SETTINGS.glassEffect;
+  }
+  if (typeof existing.vazirFont !== "boolean") {
+    toSet.vazirFont = DEFAULT_SETTINGS.vazirFont;
   }
   if (!existing.shortcut) {
     toSet.shortcut = DEFAULT_SETTINGS.shortcut;

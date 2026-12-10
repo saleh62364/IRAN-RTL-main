@@ -148,3 +148,29 @@ textarea.iran-rtl-block {
 #iran-rtl-toast.iran-rtl-toast-off .iran-rtl-toast-dot {
   background: #94a3b8 !important;
 }
+
+/* Vazirmatn font for Persian/Arabic characters only.
+   @font-face is injected by content.js with the extension URL and a
+   Persian-only unicode-range, so Latin text keeps the page's own font. */
+html.iran-rtl-vazir body {
+  font-family: "IRAN RTL Vazirmatn", var(--iran-rtl-page-font, sans-serif) !important;
+}
+
+html.iran-rtl-vazir .iran-rtl-block,
+html.iran-rtl-vazir input.iran-rtl-block,
+html.iran-rtl-vazir textarea.iran-rtl-block {
+  font-family: "IRAN RTL Vazirmatn", var(--iran-rtl-page-font, sans-serif) !important;
+}
+
+/* Force RTL + Vazirmatn only on the user-selected blocks */
+html .iran-rtl-selected {
+  direction: rtl !important;
+  text-align: right !important;
+  unicode-bidi: isolate !important;
+  font-family: "IRAN RTL Vazirmatn", var(--iran-rtl-page-font, sans-serif) !important;
+}
+
+html input.iran-rtl-selected,
+html textarea.iran-rtl-selected {
+  unicode-bidi: plaintext !important;
+}

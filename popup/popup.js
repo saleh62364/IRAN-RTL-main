@@ -19,6 +19,10 @@ const MODIFIER_CODES = new Set([
 document.addEventListener("DOMContentLoaded", async () => {
   const toggleInput = document.getElementById("toggle-rtl");
   const toggleGlassInput = document.getElementById("toggle-glass-effect");
+  const toggleVazirFontInput = document.getElementById("toggle-vazir-font");
+  const applySelectionBtn = document.getElementById("apply-selection");
+  const clearSelectionBtn = document.getElementById("clear-selection");
+  const selectionStatus = document.getElementById("selection-status");
   const statusPill = document.getElementById("status-pill");
   const pageDomain = document.getElementById("page-domain");
   const unsupportedNotice = document.getElementById("unsupported-notice");
@@ -40,6 +44,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     toggleInput.disabled = true;
     unsupportedNotice.textContent = text;
     unsupportedNotice.classList.remove("hidden");
+  }
+
+  function setSelectionStatus(text, kind) {
+    selectionStatus.textContent = text;
+    selectionStatus.classList.remove("ok", "error");
+    if (kind) selectionStatus.classList.add(kind);
   }
 
   function formatKeyCode(code) {
@@ -90,9 +100,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // 1. Load saved settings
-  const settings = await api.storage.sync.get(["glassEffect", "shortcut"]);
+  const settings = await api.storage.sync.get(["glassEffect", "vazirFont", "shortcut"]);
   toggleGlassInput.checked =
     typeof settings.glassEffect === "boolean" ? settings.glassEffect : true;
+  toggleVazirFontInput.checked =
+    typeof settings.vazirFont === "boolean" ? settings.vazirFont : false;
   const savedShortcut = settings.shortcut || DEFAULT_SHORTCUT;
   shortcutDisplay.textContent = savedShortcut.display;
 
@@ -155,6 +167,40 @@ document.addEventListener("DOMContentLoaded", async () => {
   // 4. Toggle Glass Light-Sweep Effect
   toggleGlassInput.addEventListener("change", async () => {
     await api.storage.sync.set({ glassEffect: toggleGlassInput.checked });
+  });
+
+  // 4b. Toggle Vazirmatn Font for Persian text
+  toggleVazirFontInput.addEventListener("change", async () => {
+    await api.storage.sync.set({ vazirFont: toggleVazirFontInput.checked });
+  });
+
+  // 4c. Apply RTL + Vazirmatn to the selected blocks only
+  applySelectionBtn.addEventListener("click", async () => {
+    if (!activeTabId) return;
+    let res = await sendTabMessage(activeTabId, { type: "IRAN_RTL_APPLY_SELECTION" });
+    if (!res) {
+      const stateRes = await ensureContentScriptAndGetState(activeTabId);
+      if (stateRes) {
+        res = await sendTabMessage(activeTabId, { type: "IRAN_RTL_APPLY_SELECTION" });
+      }
+    }
+    if (!res) {
+      setSelectionStatus("ارتباط با صفحه برقرار نشد. صفحه را یک‌بار رفرش کنید.", "error");
+      return;
+    }
+    if (res.ok) {
+      setSelectionStatus(`اعمال شد روی ${res.count} بخش انتخاب‌شده.`, "ok");
+    } else {
+      setSelectionStatus("چیزی انتخاب نشده است. اول متن را در صفحه انتخاب کنید.", "error");
+    }
+  });
+
+  clearSelectionBtn.addEventListener("click", async () => {
+    if (!activeTabId) return;
+    const res = await sendTabMessage(activeTabId, { type: "IRAN_RTL_CLEAR_SELECTION" });
+    if (res) {
+      setSelectionStatus("افکت انتخاب پاک شد.", "ok");
+    }
   });
 
   // 5. Custom Shortcut Recorder

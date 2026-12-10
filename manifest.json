@@ -32,5 +32,11 @@
       "css": ["content/content.css"],
       "run_at": "document_idle"
     }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["content/fonts/*"],
+      "matches": ["<all_urls>"]
+    }
   ]
 }

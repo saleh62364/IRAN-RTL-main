@@ -6,6 +6,8 @@
 
   let isEnabled = false;
   let glassEffectEnabled = true;
+  let vazirFontEnabled = false;
+  let pageFontCaptured = null;
   let currentShortcut = {
     key: "KeyR",
     display: "Alt + R",
@@ -54,6 +56,153 @@
     "iran-rtl-glass-pos"
   ];
 
+  const FONT_STYLE_ID = "iran-rtl-font-face";
+  const FONT_CLASS = "iran-rtl-vazir";
+  const PERSIAN_UNICODE_RANGE =
+    "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200D, U+0640";
+
+  function injectFontFace() {
+    if (document.getElementById(FONT_STYLE_ID)) return;
+    try {
+      const regular = api.runtime.getURL("content/fonts/Vazirmatn-Regular.ttf");
+      const bold = api.runtime.getURL("content/fonts/Vazirmatn-Bold.ttf");
+      const styleEl = document.createElement("style");
+      styleEl.id = FONT_STYLE_ID;
+      styleEl.textContent = [
+        '@font-face {',
+        '  font-family: "IRAN RTL Vazirmatn";',
+        '  src: url("' + regular + '") format("truetype");',
+        '  font-weight: 400;',
+        '  font-style: normal;',
+        '  font-display: swap;',
+        '  unicode-range: ' + PERSIAN_UNICODE_RANGE + ';',
+        '}',
+        '@font-face {',
+        '  font-family: "IRAN RTL Vazirmatn";',
+        '  src: url("' + bold + '") format("truetype");',
+        '  font-weight: 700;',
+        '  font-style: normal;',
+        '  font-display: swap;',
+        '  unicode-range: ' + PERSIAN_UNICODE_RANGE + ';',
+        '}'
+      ].join("\n");
+      (document.head || document.documentElement).appendChild(styleEl);
+    } catch {
+      // Ignore invalidated extension context
+    }
+  }
+
+  function applyFontState() {
+    if (!document.documentElement) return;
+    if (!vazirFontEnabled) {
+      document.documentElement.classList.remove(FONT_CLASS);
+      return;
+    }
+    injectFontFace();
+    ensurePageFontVar();
+    document.documentElement.classList.add(FONT_CLASS);
+  }
+
+  function ensurePageFontVar() {
+    if (pageFontCaptured === null) {
+      try {
+        pageFontCaptured =
+          window.getComputedStyle(document.body || document.documentElement).fontFamily || "";
+      } catch {
+        pageFontCaptured = "";
+      }
+    }
+    if (pageFontCaptured) {
+      document.documentElement.style.setProperty("--iran-rtl-page-font", pageFontCaptured);
+    }
+  }
+
+  function collectSelectionTargets() {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return [];
+
+    const range = sel.getRangeAt(0);
+    let root = range.commonAncestorContainer;
+    if (root && root.nodeType === Node.TEXT_NODE) {
+      root = root.parentElement;
+    }
+    if (!root || root.nodeType !== Node.ELEMENT_NODE || isNodeRejected(root)) return [];
+
+    const candidates = [];
+    if (isCandidateTag(root)) candidates.push(root);
+
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT, {
+      acceptNode(node) {
+        if (isNodeRejected(node)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+
+    let current = walker.nextNode();
+    while (current) {
+      if (isCandidateTag(current)) candidates.push(current);
+      current = walker.nextNode();
+    }
+
+    const targets = [];
+    for (let i = 0; i < candidates.length; i++) {
+      const el = candidates[i];
+      if (el === document.body || el === document.documentElement) continue;
+      let intersects = false;
+      try {
+        intersects = range.intersectsNode(el);
+      } catch {
+        intersects = false;
+      }
+      if (!intersects) continue;
+
+      const style = window.getComputedStyle(el);
+      if (!style || style.display === "none" || style.visibility === "hidden") continue;
+
+      const tag = el.tagName;
+      if (tag !== "INPUT" && tag !== "TEXTAREA" && !el.isContentEditable) {
+        if (isLayoutContainer(style)) continue;
+      }
+      targets.push(el);
+    }
+
+    // Fallback: nearest block ancestor of the selection start
+    if (targets.length === 0) {
+      let el = range.startContainer;
+      if (el && el.nodeType === Node.TEXT_NODE) el = el.parentElement;
+      while (el && el !== document.body && el !== document.documentElement) {
+        if (isNodeRejected(el)) break;
+        if (isCandidateTag(el) && !isLayoutContainer(window.getComputedStyle(el))) {
+          targets.push(el);
+          break;
+        }
+        el = el.parentElement;
+      }
+    }
+
+    return targets;
+  }
+
+  function applySelectionStyles() {
+    const targets = collectSelectionTargets();
+    if (targets.length === 0) return { ok: false, count: 0 };
+
+    injectFontFace();
+    ensurePageFontVar();
+    for (let i = 0; i < targets.length; i++) {
+      targets[i].classList.add("iran-rtl-selected");
+    }
+    return { ok: true, count: targets.length };
+  }
+
+  function clearSelectionStyles() {
+    const applied = document.querySelectorAll(".iran-rtl-selected");
+    for (let i = 0; i < applied.length; i++) {
+      applied[i].classList.remove("iran-rtl-selected");
+    }
+    return applied.length;
+  }
+
   function safeSendMessage(msg) {
     try {
       if (!api.runtime || !api.runtime.id) return;
@@ -69,14 +218,18 @@
   // Load saved user preferences
   try {
     if (api.runtime && api.runtime.id && api.storage && api.storage.sync) {
-      api.storage.sync.get(["glassEffect", "shortcut"]).then((res) => {
+      api.storage.sync.get(["glassEffect", "shortcut", "vazirFont"]).then((res) => {
         if (!res) return;
         if (typeof res.glassEffect === "boolean") {
           glassEffectEnabled = res.glassEffect;
         }
+        if (typeof res.vazirFont === "boolean") {
+          vazirFontEnabled = res.vazirFont;
+        }
         if (res.shortcut) {
           currentShortcut = res.shortcut;
         }
+        applyFontState();
       }).catch(() => {});
 
       api.storage.onChanged.addListener((changes, area) => {
@@ -89,6 +242,10 @@
         }
         if (changes.shortcut && changes.shortcut.newValue) {
           currentShortcut = changes.shortcut.newValue;
+        }
+        if (changes.vazirFont && typeof changes.vazirFont.newValue === "boolean") {
+          vazirFontEnabled = changes.vazirFont.newValue;
+          applyFontState();
         }
       });
     }
@@ -585,6 +742,16 @@
     if (message.type === "IRAN_RTL_TOGGLE") {
       setEnabled(!isEnabled, false);
       sendResponse({ enabled: isEnabled });
+      return true;
+    }
+
+    if (message.type === "IRAN_RTL_APPLY_SELECTION") {
+      sendResponse(applySelectionStyles());
+      return true;
+    }
+
+    if (message.type === "IRAN_RTL_CLEAR_SELECTION") {
+      sendResponse({ ok: true, count: clearSelectionStyles() });
       return true;
     }
   });

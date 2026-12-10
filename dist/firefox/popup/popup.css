@@ -274,3 +274,41 @@ body {
   color: #0d9488;
   text-decoration: underline;
 }
+
+/* Apply to selection */
+.action-btn {
+  width: 100%;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  background: #0d9488;
+  border: none;
+  border-radius: 9px;
+  padding: 9px 10px;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.action-btn:hover {
+  background: #0f766e;
+}
+
+.action-btn:active {
+  background: #115e59;
+}
+
+.selection-status {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #64748b;
+  text-align: center;
+}
+
+.selection-status.ok {
+  color: #0f766e;
+}
+
+.selection-status.error {
+  color: #b45309;
+}
