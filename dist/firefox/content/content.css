@@ -1,0 +1,150 @@
+/* IRAN RTL - Smart Block-Level RTL & GPU-Accelerated Glass Light-Sweep Effect */
+
+.iran-rtl-block {
+  direction: rtl !important;
+  text-align: right !important;
+  unicode-bidi: isolate !important;
+}
+
+input.iran-rtl-block,
+textarea.iran-rtl-block {
+  direction: rtl !important;
+  text-align: right !important;
+  unicode-bidi: plaintext !important;
+}
+
+/* Temporary positioning helper only for static elements during glass sweep */
+.iran-rtl-glass-pos {
+  position: relative !important;
+}
+
+.iran-rtl-glass-rtl,
+.iran-rtl-glass-ltr {
+  overflow: hidden !important;
+}
+
+.iran-rtl-glass-rtl::after,
+.iran-rtl-glass-ltr::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+  border-radius: inherit !important;
+  will-change: transform, opacity !important;
+}
+
+/* Glass Tilt Light-Sweep: Right-to-Left (when becoming RTL) */
+.iran-rtl-glass-rtl::after {
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0) 28%,
+    rgba(20, 184, 166, 0.14) 42%,
+    rgba(255, 255, 255, 0.48) 50%,
+    rgba(20, 184, 166, 0.14) 58%,
+    rgba(255, 255, 255, 0) 72%,
+    transparent 100%
+  ) !important;
+  animation: iranRtlGlassSweepRTL 0.52s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* Glass Tilt Light-Sweep: Left-to-Right (when becoming LTR) */
+.iran-rtl-glass-ltr::after {
+  background: linear-gradient(
+    75deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0) 28%,
+    rgba(20, 184, 166, 0.14) 42%,
+    rgba(255, 255, 255, 0.48) 50%,
+    rgba(20, 184, 166, 0.14) 58%,
+    rgba(255, 255, 255, 0) 72%,
+    transparent 100%
+  ) !important;
+  animation: iranRtlGlassSweepLTR 0.52s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+@keyframes iranRtlGlassSweepRTL {
+  0% {
+    opacity: 0;
+    transform: translate3d(110%, 0, 0) skewX(-18deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-110%, 0, 0) skewX(-6deg);
+  }
+}
+
+@keyframes iranRtlGlassSweepLTR {
+  0% {
+    opacity: 0;
+    transform: translate3d(-110%, 0, 0) skewX(18deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(110%, 0, 0) skewX(6deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iran-rtl-glass-rtl::after,
+  .iran-rtl-glass-ltr::after {
+    animation: none !important;
+    display: none !important;
+  }
+}
+
+/* Minimal Light-Theme Toast Notification */
+#iran-rtl-toast {
+  position: fixed !important;
+  bottom: 20px !important;
+  right: 20px !important;
+  z-index: 2147483647 !important;
+  direction: rtl !important;
+  font-family: Tahoma, "Segoe UI", system-ui, -apple-system, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  color: #0f172a !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  padding: 10px 16px !important;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.06) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  opacity: 0 !important;
+  transform: translateY(8px) !important;
+  transition: opacity 0.22s ease, transform 0.22s ease !important;
+  pointer-events: none !important;
+}
+
+#iran-rtl-toast.iran-rtl-toast-visible {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+
+#iran-rtl-toast .iran-rtl-toast-dot {
+  width: 8px !important;
+  height: 8px !important;
+  border-radius: 9999px !important;
+  background: #0d9488 !important;
+  flex-shrink: 0 !important;
+}
+
+#iran-rtl-toast.iran-rtl-toast-off .iran-rtl-toast-dot {
+  background: #94a3b8 !important;
+}
