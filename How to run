@@ -1,0 +1,8 @@
+دو راه داری:
+
+راه ۱ — دستی (بدون نصب چیزی):
+
+Firefox را باز کن → about:debugging#/runtime/this-firefox
+Load Temporary Add-on را بزن
+فایل dist/firefox/manifest.json را انتخاب کن
+هر بار که Firefox را می‌بندی، این لود پاک می‌شود و باید دوباره همین ۳ کار را انجام دهی.
