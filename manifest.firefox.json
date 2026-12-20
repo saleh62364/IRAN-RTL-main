@@ -5,7 +5,6 @@
   "description": "راست‌چین‌سازی هوشمند متون وب‌سایت‌ها بدون تغییر چیدمان صفحه، با افکت بهینه تابش شیشه‌ای و میانبر دلخواه",
   "browser_specific_settings": {
     "gecko": {
-      "id": "iran-rtl@rezasaad.github.io",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": ["none"]

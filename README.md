@@ -68,13 +68,7 @@
 
 ### روش ۱ — نصب از روی کد (Load unpacked)
 
-1. این ریپازیتوری را کلون کنید:
-
-   ```bash
-   git clone https://github.com/rezasaad/IRAN-RTL.git
-   ```
-
-   یا از دکمهٔ **Code → Download ZIP** استفاده کنید و فایل را از حالت فشرده خارج کنید.
+1. از دکمهٔ **Code → Download ZIP** استفاده کنید و فایل را از حالت فشرده خارج کنید.
 
 2. مرورگر **Chrome** یا هر مرورگر مبتنی بر Chromium (Edge, Brave, Vivaldi, Opera) را باز کنید و به این آدرس بروید:
 
@@ -290,4 +284,4 @@ IRAN-RTL/
 
 ## ارتباط
 
-ساخته‌شده توسط **Reza** — [@rezasaadplus](https://www.youtube.com/@rezasaadplus)
+به روز شده توسط **HD**

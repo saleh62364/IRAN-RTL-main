@@ -263,18 +263,6 @@ body {
   padding-top: 2px;
 }
 
-.credit-link {
-  color: #0f766e;
-  font-weight: 600;
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-
-.credit-link:hover {
-  color: #0d9488;
-  text-decoration: underline;
-}
-
 /* Apply to selection */
 .action-btn {
   width: 100%;
